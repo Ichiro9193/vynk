@@ -4,11 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#050c19">
+    <meta name="description" content="VYNK // Entorno digital personal dedicado a la tecnología, programación y desarrollo web.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="VYNK // Digital Interface">
+    <meta property="og:description" content="Interfaz digital, módulos de proyectos, monitor de sesión y consola interactiva.">
+
+    <!-- Favicon SVG integrado -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23050c19' stroke='%2300dfff' stroke-width='3'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='34' font-weight='900' fill='%2300dfff'%3EV.%3C/text%3E%3C/svg%3E">
+
     <title>VYNK // Digital Interface</title>
 
     <style>
         /* =================================
-           1. VARIABLES Y CONFIGURACIÓN
+           1. VARIABLES Y TEMAS
         ================================= */
 
         :root {
@@ -21,6 +31,24 @@
             --white: #eaf7ff;
             --gray: #8299ad;
             --border: rgba(0, 170, 255, 0.25);
+            --glow: rgba(0, 223, 255, 0.45);
+            --chart-fill: rgba(0, 223, 255, 0.14);
+        }
+
+        body[data-theme="green"] {
+            --blue: #00c875;
+            --cyan: #00ff9d;
+            --border: rgba(0, 255, 157, 0.26);
+            --glow: rgba(0, 255, 157, 0.45);
+            --chart-fill: rgba(0, 255, 157, 0.14);
+        }
+
+        body[data-theme="amber"] {
+            --blue: #ff9f1c;
+            --cyan: #ffc44d;
+            --border: rgba(255, 196, 77, 0.28);
+            --glow: rgba(255, 196, 77, 0.45);
+            --chart-fill: rgba(255, 196, 77, 0.14);
         }
 
         * {
@@ -56,7 +84,7 @@
 
 
         /* =================================
-           2. FONDO Y SCANLINES
+           2. FONDO, MATRIX Y SCANLINES
         ================================= */
 
         body::before {
@@ -64,16 +92,10 @@
             position: fixed;
             inset: 0;
             background:
-                linear-gradient(
-                    rgba(0, 170, 255, 0.035) 1px,
-                    transparent 1px
-                ),
-                linear-gradient(
-                    90deg,
-                    rgba(0, 170, 255, 0.035) 1px,
-                    transparent 1px
-                );
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
             background-size: 45px 45px;
+            opacity: 0.14;
             pointer-events: none;
             z-index: -2;
         }
@@ -94,19 +116,108 @@
             opacity: 0.35;
         }
 
+        #matrix-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #matrix-canvas.active {
+            opacity: 0.28;
+        }
+
 
         /* =================================
-           3. NAVEGACIÓN FIJA
+           3. BOOT SEQUENCE
+        ================================= */
+
+        #boot-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            padding: 24px;
+            font-family: Consolas, "Courier New", monospace;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        #boot-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .boot-logo {
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: var(--cyan);
+            text-shadow: 0 0 24px var(--glow);
+        }
+
+        .boot-log {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: var(--gray);
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .boot-bar {
+            width: min(300px, 80vw);
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .boot-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan);
+            transition: width 0.25s ease;
+        }
+
+        .boot-skip {
+            margin-top: 8px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--gray);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            transition: 0.2s;
+        }
+
+        .boot-skip:hover {
+            color: var(--cyan);
+            border-color: var(--cyan);
+        }
+
+
+        /* =================================
+           4. NAVEGACIÓN FIJA Y MENÚ MÓVIL
         ================================= */
 
         header {
             width: 100%;
-            padding: 20px 5%;
+            padding: 18px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
             border-bottom: 1px solid var(--border);
-            background: rgba(5, 12, 25, 0.82);
+            background: rgba(5, 12, 25, 0.84);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             position: sticky;
@@ -119,12 +230,18 @@
             font-weight: 900;
             letter-spacing: 5px;
             color: var(--cyan);
-            text-shadow: 0 0 15px rgba(0, 223, 255, 0.5);
+            text-shadow: 0 0 15px var(--glow);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
         }
 
         nav {
             display: flex;
-            gap: 32px;
+            gap: 26px;
         }
 
         nav a {
@@ -158,9 +275,37 @@
             width: 100%;
         }
 
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-btn,
+        .menu-toggle {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            color: var(--cyan);
+            background: rgba(10, 23, 41, 0.75);
+            transition: 0.25s;
+            white-space: nowrap;
+        }
+
+        .theme-btn:hover,
+        .menu-toggle:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 0 14px var(--glow);
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
 
         /* =================================
-           4. PORTADA PRINCIPAL
+           5. PORTADA PRINCIPAL
         ================================= */
 
         .hero {
@@ -189,7 +334,7 @@
             font-weight: 900;
             line-height: 0.98;
             letter-spacing: 2px;
-            text-shadow: 0 0 30px rgba(0, 170, 255, 0.2);
+            text-shadow: 0 0 30px var(--glow);
         }
 
         .hero h1 span {
@@ -228,13 +373,13 @@
         }
 
         .btn:hover {
-            box-shadow: 0 0 22px rgba(0, 170, 255, 0.4);
+            box-shadow: 0 0 22px var(--glow);
             transform: translateY(-3px);
         }
 
 
         /* =================================
-           5. PANEL DIGITAL DEL RELOJ
+           6. PANEL DIGITAL DEL RELOJ
         ================================= */
 
         .hero-side {
@@ -249,15 +394,9 @@
             padding: 25px 30px 28px;
             position: relative;
             overflow: hidden;
-            background: linear-gradient(
-                145deg,
-                rgba(12, 31, 53, 0.96),
-                rgba(5, 14, 27, 0.96)
-            );
-            border: 1px solid rgba(0, 170, 255, 0.45);
-            box-shadow:
-                0 0 35px rgba(0, 170, 255, 0.08),
-                inset 0 0 35px rgba(0, 170, 255, 0.035);
+            background: linear-gradient(145deg, rgba(12, 31, 53, 0.96), rgba(5, 14, 27, 0.96));
+            border: 1px solid var(--border);
+            box-shadow: 0 0 35px rgba(0, 170, 255, 0.08), inset 0 0 35px rgba(0, 170, 255, 0.035);
         }
 
         .live-clock::before {
@@ -276,7 +415,8 @@
             position: absolute;
             right: 20px;
             top: 20px;
-            color: rgba(0, 223, 255, 0.45);
+            color: var(--cyan);
+            opacity: 0.45;
             font-size: 9px;
             letter-spacing: 2px;
         }
@@ -293,7 +433,7 @@
             font-weight: 900;
             letter-spacing: 2px;
             margin-top: 18px;
-            text-shadow: 0 0 18px rgba(0, 223, 255, 0.4);
+            text-shadow: 0 0 18px var(--glow);
             font-variant-numeric: tabular-nums;
         }
 
@@ -343,7 +483,7 @@
 
 
         /* =================================
-           6. SECCIONES Y REVEAL
+           7. SECCIONES Y REVEAL
         ================================= */
 
         .section {
@@ -392,7 +532,7 @@
 
 
         /* =================================
-           7. PROYECTOS Y FILTROS
+           8. PROYECTOS Y FILTROS
         ================================= */
 
         .project-filters {
@@ -415,8 +555,8 @@
         .filter-btn.active {
             color: var(--cyan);
             border-color: var(--cyan);
-            background: rgba(0, 170, 255, 0.12);
-            box-shadow: 0 0 14px rgba(0, 170, 255, 0.2);
+            background: var(--chart-fill);
+            box-shadow: 0 0 14px var(--glow);
         }
 
         .projects {
@@ -430,20 +570,14 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            background: linear-gradient(
-                160deg,
-                rgba(12, 31, 53, 0.92),
-                rgba(7, 17, 31, 0.96)
-            );
-            border: 1px solid rgba(0, 170, 255, 0.32);
+            background: linear-gradient(160deg, rgba(12, 31, 53, 0.92), rgba(7, 17, 31, 0.96));
+            border: 1px solid var(--border);
             padding: 26px 26px 22px;
             min-height: 290px;
             overflow: hidden;
             cursor: pointer;
-            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
-            box-shadow:
-                0 0 22px rgba(0, 170, 255, 0.05),
-                inset 0 0 28px rgba(0, 170, 255, 0.025);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 22px rgba(0, 170, 255, 0.05), inset 0 0 28px rgba(0, 170, 255, 0.025);
         }
 
         .project-card.hidden {
@@ -457,13 +591,8 @@
             left: 0;
             width: 100%;
             height: 2px;
-            background: linear-gradient(
-                90deg,
-                var(--cyan),
-                rgba(0, 170, 255, 0.25),
-                transparent
-            );
-            box-shadow: 0 0 12px rgba(0, 223, 255, 0.65);
+            background: linear-gradient(90deg, var(--cyan), transparent);
+            box-shadow: 0 0 12px var(--cyan);
             opacity: 0.75;
             transition: opacity 0.3s ease;
         }
@@ -484,9 +613,7 @@
         .project-card:hover {
             border-color: var(--cyan);
             transform: translateY(-6px);
-            box-shadow:
-                0 0 28px rgba(0, 170, 255, 0.22),
-                inset 0 0 32px rgba(0, 223, 255, 0.06);
+            box-shadow: 0 0 28px var(--glow), inset 0 0 32px rgba(0, 223, 255, 0.06);
         }
 
         .project-card:hover::before {
@@ -505,7 +632,7 @@
             align-items: center;
             gap: 10px;
             padding-bottom: 14px;
-            border-bottom: 1px solid rgba(0, 170, 255, 0.16);
+            border-bottom: 1px solid var(--border);
         }
 
         .project-number {
@@ -531,8 +658,8 @@
 
         .project-status.dev {
             color: var(--cyan);
-            border-color: rgba(0, 223, 255, 0.32);
-            background: rgba(0, 223, 255, 0.06);
+            border-color: var(--border);
+            background: var(--chart-fill);
         }
 
         .status-dot {
@@ -573,7 +700,7 @@
             flex-direction: column;
             gap: 12px;
             padding-top: 14px;
-            border-top: 1px solid rgba(0, 170, 255, 0.14);
+            border-top: 1px solid var(--border);
         }
 
         .project-tags {
@@ -586,8 +713,8 @@
             font-size: 9px;
             letter-spacing: 1.2px;
             color: var(--cyan);
-            background: rgba(0, 170, 255, 0.09);
-            border: 1px solid rgba(0, 170, 255, 0.24);
+            background: var(--chart-fill);
+            border: 1px solid var(--border);
             padding: 4px 8px;
         }
 
@@ -607,7 +734,74 @@
 
 
         /* =================================
-           8. MODAL TERMINAL DE PROYECTO
+           9. REPOSITORIOS GITHUB EN VIVO
+        ================================= */
+
+        .repo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .repo-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            background: linear-gradient(155deg, rgba(10, 23, 41, 0.94), rgba(6, 15, 29, 0.96));
+            border: 1px solid var(--border);
+            padding: 22px;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .repo-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-4px);
+            box-shadow: 0 0 22px var(--glow);
+        }
+
+        .repo-name {
+            color: var(--cyan);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            word-break: break-word;
+        }
+
+        .repo-desc {
+            color: var(--gray);
+            font-size: 12.5px;
+            line-height: 1.65;
+        }
+
+        .repo-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+            letter-spacing: 1.2px;
+            color: var(--gray);
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .repo-lang {
+            color: var(--white);
+        }
+
+        .repo-status-msg {
+            color: var(--gray);
+            font-size: 13px;
+            font-family: Consolas, "Courier New", monospace;
+            padding: 22px;
+            border: 1px dashed var(--border);
+            background: rgba(10, 23, 41, 0.5);
+        }
+
+
+        /* =================================
+           10. MODAL TERMINAL DE PROYECTO
         ================================= */
 
         .modal-overlay {
@@ -637,9 +831,7 @@
             max-width: 580px;
             background: linear-gradient(155deg, #0d1f36, #060f1d);
             border: 1px solid var(--cyan);
-            box-shadow:
-                0 0 40px rgba(0, 170, 255, 0.25),
-                inset 0 0 30px rgba(0, 170, 255, 0.05);
+            box-shadow: 0 0 40px var(--glow), inset 0 0 30px rgba(0, 170, 255, 0.05);
             overflow: hidden;
         }
 
@@ -648,7 +840,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 14px 20px;
-            background: rgba(0, 170, 255, 0.08);
+            background: var(--chart-fill);
             border-bottom: 1px solid var(--border);
             font-size: 11px;
             letter-spacing: 2px;
@@ -736,7 +928,7 @@
 
 
         /* =================================
-           9. SYSTEM MONITOR
+           11. SYSTEM MONITOR
         ================================= */
 
         .monitor-grid {
@@ -758,7 +950,7 @@
 
         .monitor-card:hover {
             border-color: var(--cyan);
-            box-shadow: 0 0 20px rgba(0, 170, 255, 0.14);
+            box-shadow: 0 0 20px var(--glow);
             transform: translateY(-4px);
         }
 
@@ -793,7 +985,7 @@
             display: block;
             margin: 10px 0 12px;
             background: rgba(0, 170, 255, 0.03);
-            border: 1px solid rgba(0, 170, 255, 0.12);
+            border: 1px solid var(--border);
         }
 
         .progress-track {
@@ -840,7 +1032,7 @@
         .sys-meta div {
             display: flex;
             justify-content: space-between;
-            border-bottom: 1px solid rgba(0, 170, 255, 0.1);
+            border-bottom: 1px solid var(--border);
             padding-bottom: 5px;
         }
 
@@ -850,7 +1042,7 @@
 
 
         /* =================================
-           10. SISTEMA Y TERMINAL INTERACTIVA
+           12. SISTEMA Y TERMINAL INTERACTIVA
         ================================= */
 
         .system-grid {
@@ -909,8 +1101,8 @@
 
         .sys-link:hover {
             border-color: var(--cyan);
-            background: rgba(0, 170, 255, 0.12);
-            box-shadow: 0 0 15px rgba(0, 170, 255, 0.2);
+            background: var(--chart-fill);
+            box-shadow: 0 0 15px var(--glow);
         }
 
         .terminal-log {
@@ -955,8 +1147,8 @@
         .terminal-output {
             margin-top: 6px;
             padding-top: 10px;
-            border-top: 1px solid rgba(0, 170, 255, 0.14);
-            max-height: 150px;
+            border-top: 1px solid var(--border);
+            max-height: 165px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -993,7 +1185,7 @@
             gap: 8px;
             margin-top: 6px;
             padding-top: 12px;
-            border-top: 1px solid rgba(0, 170, 255, 0.14);
+            border-top: 1px solid var(--border);
             cursor: text;
         }
 
@@ -1021,8 +1213,40 @@
 
 
         /* =================================
-           11. PIE DE PÁGINA
+           13. BOTÓN VOLVER ARRIBA Y FOOTER
         ================================= */
+
+        #back-to-top {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--cyan);
+            background: rgba(10, 23, 41, 0.9);
+            color: var(--cyan);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: 0.25s ease;
+            z-index: 60;
+            box-shadow: 0 0 18px var(--glow);
+        }
+
+        #back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        #back-to-top:hover {
+            background: var(--cyan);
+            color: #00101d;
+        }
 
         footer {
             padding: 30px 5%;
@@ -1042,7 +1266,7 @@
 
 
         /* =================================
-           12. RESPONSIVE
+           14. RESPONSIVE
         ================================= */
 
         @media (max-width: 980px) {
@@ -1056,7 +1280,8 @@
                 font-size: 60px;
             }
 
-            .projects {
+            .projects,
+            .repo-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
 
@@ -1070,18 +1295,36 @@
 
         }
 
-        @media (max-width: 700px) {
+        @media (max-width: 760px) {
 
-            header {
-                padding: 18px 6%;
-                flex-direction: column;
-                gap: 14px;
+            .menu-toggle {
+                display: inline-block;
             }
 
             nav {
-                gap: 18px;
-                flex-wrap: wrap;
-                justify-content: center;
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                gap: 0;
+                background: rgba(5, 12, 25, 0.97);
+                border-bottom: 1px solid var(--border);
+                padding: 10px 5%;
+            }
+
+            nav.open {
+                display: flex;
+            }
+
+            nav a {
+                padding: 12px 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            nav a:last-child {
+                border-bottom: none;
             }
 
             .hero {
@@ -1103,7 +1346,8 @@
                 padding: 58px 6%;
             }
 
-            .projects {
+            .projects,
+            .repo-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -1135,32 +1379,47 @@
 
 <body>
 
+    <!-- MATRIX BACKGROUND -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- BOOT SEQUENCE -->
+    <div id="boot-screen" aria-hidden="true">
+        <div class="boot-logo">VYNK.</div>
+        <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+        <div class="boot-log" id="boot-log">INITIALIZING CORE...</div>
+        <button class="boot-skip" id="boot-skip">SKIP [ESC]</button>
+    </div>
+
     <!-- NAVEGACIÓN -->
-
     <header>
-
         <div class="logo">VYNK.</div>
 
-        <nav>
-            <a href="#inicio" class="active">INICIO</a>
-            <a href="#proyectos">PROYECTOS</a>
-            <a href="#monitor">MONITOR</a>
-            <a href="#sistema">SISTEMA</a>
-        </nav>
+        <div class="header-right">
+            <nav id="main-nav">
+                <a href="#inicio" class="active">INICIO</a>
+                <a href="#proyectos">PROYECTOS</a>
+                <a href="#repos">GITHUB</a>
+                <a href="#monitor">MONITOR</a>
+                <a href="#sistema">SISTEMA</a>
+            </nav>
 
+            <div class="header-actions">
+                <button class="theme-btn" id="theme-toggle" title="Cambiar tema de color">CYAN</button>
+                <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">MENU</button>
+            </div>
+        </div>
     </header>
 
 
     <main>
 
         <!-- PORTADA -->
-
         <section class="hero" id="inicio">
 
             <div class="hero-content">
 
                 <div class="status">
-                    ● SYSTEM ONLINE // VERSION 1.5
+                    ● SYSTEM ONLINE // VERSION 1.6
                 </div>
 
                 <h1>
@@ -1175,40 +1434,19 @@
                 </p>
 
                 <div class="hero-buttons">
-
-                    <a href="#proyectos" class="btn primary">
-                        EXPLORAR PROYECTOS
-                    </a>
-
-                    <a href="#sistema" class="btn">
-                        SOBRE VYNK
-                    </a>
-
+                    <a href="#proyectos" class="btn primary">EXPLORAR PROYECTOS</a>
+                    <a href="#sistema" class="btn">SOBRE VYNK</a>
                 </div>
 
             </div>
 
-
             <!-- RELOJ DIGITAL -->
-
             <div class="hero-side">
-
                 <div class="live-clock">
-
-                    <div class="clock-label">
-                        LOCAL SYSTEM TIME
-                    </div>
-
-                    <div id="clock">
-                        00:00:00
-                    </div>
-
-                    <div id="date">
-                        INITIALIZING...
-                    </div>
-
+                    <div class="clock-label">LOCAL SYSTEM TIME</div>
+                    <div id="clock">00:00:00</div>
+                    <div id="date">INITIALIZING...</div>
                     <div class="clock-divider"></div>
-
                     <div class="clock-footer">
                         <span>
                             <span class="pulse" id="header-pulse"></span>
@@ -1216,25 +1454,20 @@
                         </span>
                         <span id="uptime-mini">UP 00:00:00</span>
                     </div>
-
                 </div>
-
             </div>
 
         </section>
 
 
         <!-- PROYECTOS -->
-
         <section class="section reveal" id="proyectos">
 
             <div class="blue-line"></div>
 
             <div class="section-head">
                 <div>
-                    <h2 class="section-title">
-                        PROJECT DATABASE
-                    </h2>
+                    <h2 class="section-title">PROJECT DATABASE</h2>
                     <p class="section-subtitle">
                         Módulos activos, experimentos y desarrollo dentro del entorno VYNK.
                     </p>
@@ -1249,7 +1482,6 @@
 
             <div class="projects">
 
-                <!-- MÓDULO 01 -->
                 <article class="project-card" data-status="active" data-project="prj001" tabindex="0">
                     <div>
                         <div class="project-top">
@@ -1259,7 +1491,6 @@
                                 ACTIVE
                             </span>
                         </div>
-
                         <div class="project-body">
                             <div class="project-category">UI / DESKTOP SYSTEM</div>
                             <h3>Vynk Desktop</h3>
@@ -1270,7 +1501,6 @@
                             </p>
                         </div>
                     </div>
-
                     <div class="project-meta">
                         <div class="project-tags">
                             <span class="project-tag">WINDOWS</span>
@@ -1284,7 +1514,6 @@
                     </div>
                 </article>
 
-                <!-- MÓDULO 02 -->
                 <article class="project-card" data-status="lab" data-project="prj002" tabindex="0">
                     <div>
                         <div class="project-top">
@@ -1294,7 +1523,6 @@
                                 IN LAB
                             </span>
                         </div>
-
                         <div class="project-body">
                             <div class="project-category">SCRIPTING / LOGIC</div>
                             <h3>Python Lab</h3>
@@ -1305,7 +1533,6 @@
                             </p>
                         </div>
                     </div>
-
                     <div class="project-meta">
                         <div class="project-tags">
                             <span class="project-tag">PYTHON</span>
@@ -1319,7 +1546,6 @@
                     </div>
                 </article>
 
-                <!-- MÓDULO 03 -->
                 <article class="project-card" data-status="active" data-project="prj003" tabindex="0">
                     <div>
                         <div class="project-top">
@@ -1329,7 +1555,6 @@
                                 ACTIVE
                             </span>
                         </div>
-
                         <div class="project-body">
                             <div class="project-category">FRONTEND / WEB</div>
                             <h3>Web Development</h3>
@@ -1340,7 +1565,6 @@
                             </p>
                         </div>
                     </div>
-
                     <div class="project-meta">
                         <div class="project-tags">
                             <span class="project-tag">HTML5</span>
@@ -1359,17 +1583,38 @@
         </section>
 
 
-        <!-- MONITOR -->
+        <!-- REPOSITORIOS GITHUB -->
+        <section class="section reveal" id="repos">
 
+            <div class="blue-line"></div>
+
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">GITHUB REPOSITORIES</h2>
+                    <p class="section-subtitle">
+                        Repositorios públicos sincronizados en vivo desde @Ichiro9193.
+                    </p>
+                </div>
+                <a href="https://github.com/Ichiro9193" target="_blank" rel="noopener noreferrer" class="sys-link">
+                    VER PERFIL [↗]
+                </a>
+            </div>
+
+            <div id="repo-container" class="repo-grid">
+                <div class="repo-status-msg">Conectando con api.github.com/users/Ichiro9193/repos...</div>
+            </div>
+
+        </section>
+
+
+        <!-- MONITOR -->
         <section class="section reveal" id="monitor">
 
             <div class="blue-line"></div>
 
             <div class="section-head">
                 <div>
-                    <h2 class="section-title">
-                        SYSTEM MONITOR
-                    </h2>
+                    <h2 class="section-title">SYSTEM MONITOR</h2>
                     <p class="section-subtitle">
                         Telemetría simulada y datos reales de sesión // VYNK CORE
                     </p>
@@ -1384,21 +1629,12 @@
                             <span>CPU LOAD</span>
                             <span class="monitor-icon">01</span>
                         </div>
-
-                        <div class="monitor-value">
-                            <span id="cpu-value">32</span>%
-                        </div>
-
+                        <div class="monitor-value"><span id="cpu-value">32</span>%</div>
                         <canvas class="mini-chart" id="cpu-chart" width="220" height="46"></canvas>
-
-                        <div class="progress-track">
-                            <div class="progress-fill" id="cpu-bar"></div>
-                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="cpu-bar"></div></div>
                     </div>
-
                     <p>PROCESSING ACTIVITY // SIM</p>
                 </article>
-
 
                 <article class="monitor-card">
                     <div>
@@ -1406,21 +1642,12 @@
                             <span>MEMORY</span>
                             <span class="monitor-icon">02</span>
                         </div>
-
-                        <div class="monitor-value">
-                            <span id="ram-value">64</span>%
-                        </div>
-
+                        <div class="monitor-value"><span id="ram-value">64</span>%</div>
                         <canvas class="mini-chart" id="ram-chart" width="220" height="46"></canvas>
-
-                        <div class="progress-track">
-                            <div class="progress-fill" id="ram-bar"></div>
-                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="ram-bar"></div></div>
                     </div>
-
                     <p>MEMORY ALLOCATION // SIM</p>
                 </article>
-
 
                 <article class="monitor-card">
                     <div>
@@ -1428,31 +1655,18 @@
                             <span>NETWORK</span>
                             <span class="monitor-icon">03</span>
                         </div>
-
-                        <div class="monitor-value network-value" id="network-status">
-                            CONNECTED
-                        </div>
-
+                        <div class="monitor-value network-value" id="network-status">CONNECTED</div>
                         <div class="network-indicator" id="network-indicator">
                             <span class="pulse" id="net-pulse"></span>
                             <span id="network-label">CONNECTION ACTIVE</span>
                         </div>
-
                         <div class="sys-meta">
-                            <div>
-                                <span>PROTOCOL</span>
-                                <span id="net-protocol">ONLINE</span>
-                            </div>
-                            <div>
-                                <span>MODE</span>
-                                <span>BROWSER API</span>
-                            </div>
+                            <div><span>PROTOCOL</span><span id="net-protocol">ONLINE</span></div>
+                            <div><span>MODE</span><span>BROWSER API</span></div>
                         </div>
                     </div>
-
                     <p>LIVE CONNECTION STATUS</p>
                 </article>
-
 
                 <article class="monitor-card">
                     <div>
@@ -1460,27 +1674,13 @@
                             <span>SESSION INFO</span>
                             <span class="monitor-icon">04</span>
                         </div>
-
-                        <div class="monitor-value network-value">
-                            ACTIVE
-                        </div>
-
+                        <div class="monitor-value network-value">ACTIVE</div>
                         <div class="sys-meta">
-                            <div>
-                                <span>UPTIME</span>
-                                <span id="session-uptime">00:00:00</span>
-                            </div>
-                            <div>
-                                <span>VIEWPORT</span>
-                                <span id="viewport-size">-- × --</span>
-                            </div>
-                            <div>
-                                <span>LANG</span>
-                                <span id="browser-lang">ES</span>
-                            </div>
+                            <div><span>UPTIME</span><span id="session-uptime">00:00:00</span></div>
+                            <div><span>VIEWPORT</span><span id="viewport-size">-- × --</span></div>
+                            <div><span>LANG</span><span id="browser-lang">ES</span></div>
                         </div>
                     </div>
-
                     <p>CLIENT TELEMETRY</p>
                 </article>
 
@@ -1490,7 +1690,6 @@
 
 
         <!-- SISTEMA -->
-
         <section class="section reveal" id="sistema">
 
             <div class="blue-line"></div>
@@ -1499,9 +1698,7 @@
 
                 <div class="system-panel">
                     <div>
-                        <div class="online" style="margin-bottom: 16px;">
-                            ● ALL SYSTEMS NOMINAL
-                        </div>
+                        <div class="online" style="margin-bottom: 16px;">● ALL SYSTEMS NOMINAL</div>
                         <h2>VYNK SYSTEM</h2>
                         <p>
                             Entorno digital personal en evolución continua.
@@ -1512,15 +1709,22 @@
 
                     <div class="system-links">
                         <a href="#proyectos" class="sys-link">PROYECTOS</a>
+                        <a href="#repos" class="sys-link">REPOSITORIOS</a>
                         <a href="https://github.com/Ichiro9193" target="_blank" rel="noopener noreferrer" class="sys-link">GITHUB</a>
-                        <a href="mailto:contacto@vynk.dev" class="sys-link">CONTACTO</a>
                     </div>
                 </div>
 
                 <div class="terminal-log">
                     <div class="log-header">
                         <span>SYSTEM CHANGELOG</span>
-                        <span>v1.5.0</span>
+                        <span>v1.6.0</span>
+                    </div>
+
+                    <div class="log-entry">
+                        <span class="log-ver">v1.6</span>
+                        <span class="log-text">
+                            <strong>Full Integration:</strong> temas en vivo, repositorios vía GitHub API, boot sequence, menú móvil, efecto Matrix y nuevos comandos.
+                        </span>
                     </div>
 
                     <div class="log-entry">
@@ -1545,16 +1749,9 @@
                     </div>
 
                     <div class="log-entry">
-                        <span class="log-ver">v1.2</span>
-                        <span class="log-text">
-                            <strong>Live Core:</strong> reloj digital sincronizado y tarjetas base de monitorización.
-                        </span>
-                    </div>
-
-                    <div class="log-entry">
                         <span class="log-ver">v1.0</span>
                         <span class="log-text">
-                            <strong>Init:</strong> estructura principal, paleta oscura cian y cuadrícula de fondo.
+                            <strong>Init:</strong> estructura principal, reloj sincronizado y paleta oscura cian.
                         </span>
                     </div>
 
@@ -1579,7 +1776,6 @@
 
 
     <!-- MODAL DE PROYECTO -->
-
     <div class="modal-overlay" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-box">
             <div class="modal-bar">
@@ -1590,12 +1786,9 @@
                 <h3 id="modal-title">Module Title</h3>
                 <div class="modal-category" id="modal-category">CATEGORY</div>
                 <p class="modal-desc" id="modal-desc">Description</p>
-
                 <div class="modal-list-title">DETALLES Y AVANCES</div>
                 <ul class="modal-list" id="modal-list"></ul>
-
                 <div class="project-tags" id="modal-tags" style="margin-bottom: 20px;"></div>
-
                 <div class="modal-footer">
                     <span id="modal-code">MODULE // VYNK</span>
                     <span id="modal-status">STATUS: ACTIVE</span>
@@ -1605,29 +1798,125 @@
     </div>
 
 
+    <!-- BOTÓN VOLVER ARRIBA -->
+    <button id="back-to-top" aria-label="Volver arriba" title="Volver arriba">↑</button>
+
+
     <!-- PIE DE PÁGINA -->
-
     <footer>
-
         <div>VYNK DIGITAL INTERFACE</div>
-
-        <div>
-            DESIGNED WITH <span>♥</span> // 2026
-        </div>
-
+        <div>DESIGNED WITH <span>♥</span> // 2026</div>
     </footer>
 
 
     <!-- JAVASCRIPT -->
-
     <script>
 
+        const GITHUB_USER = "Ichiro9193";
+        const GITHUB_URL = `https://github.com/${GITHUB_USER}`;
+        const THEMES = ["cyan", "green", "amber"];
+        const sessionStart = Date.now();
+
+
         /* =================================
-           1. RELOJ Y TIEMPO DE SESIÓN
+           1. TEMA PERSISTENTE
         ================================= */
 
-        const sessionStart = Date.now();
-        const GITHUB_URL = "https://github.com/Ichiro9193";
+        const themeToggleBtn = document.getElementById("theme-toggle");
+
+        function applyTheme(name) {
+            const valid = THEMES.includes(name) ? name : "cyan";
+            document.body.setAttribute("data-theme", valid);
+            themeToggleBtn.textContent = valid.toUpperCase();
+            localStorage.setItem("vynk_theme", valid);
+            updateMonitorCharts();
+        }
+
+        const savedTheme = localStorage.getItem("vynk_theme") || "cyan";
+        document.body.setAttribute("data-theme", savedTheme);
+        themeToggleBtn.textContent = savedTheme.toUpperCase();
+
+        themeToggleBtn.addEventListener("click", () => {
+            const current = document.body.getAttribute("data-theme") || "cyan";
+            const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
+            applyTheme(next);
+        });
+
+
+        /* =================================
+           2. BOOT SEQUENCE (1 vez por sesión)
+        ================================= */
+
+        const bootScreen = document.getElementById("boot-screen");
+        const bootFill = document.getElementById("boot-fill");
+        const bootLog = document.getElementById("boot-log");
+        const bootSkip = document.getElementById("boot-skip");
+        let bootFinished = false;
+
+        function finishBoot() {
+            if (bootFinished) return;
+            bootFinished = true;
+            bootScreen.classList.add("hidden");
+            sessionStorage.setItem("vynk_booted", "1");
+        }
+
+        if (sessionStorage.getItem("vynk_booted")) {
+            bootScreen.style.display = "none";
+            bootFinished = true;
+        } else {
+            const steps = [
+                { p: 30, text: "LOADING UI MODULES..." },
+                { p: 65, text: "SYNCING TELEMETRY & CLOCK..." },
+                { p: 100, text: "SYSTEM READY // WELCOME" }
+            ];
+            steps.forEach((step, idx) => {
+                setTimeout(() => {
+                    if (bootFinished) return;
+                    bootFill.style.width = step.p + "%";
+                    bootLog.textContent = step.text;
+                }, (idx + 1) * 220);
+            });
+            setTimeout(finishBoot, 920);
+            bootSkip.addEventListener("click", finishBoot);
+            window.addEventListener("keydown", e => {
+                if (e.key === "Escape" && !bootFinished) finishBoot();
+            });
+        }
+
+
+        /* =================================
+           3. MENÚ MÓVIL Y VOLVER ARRIBA
+        ================================= */
+
+        const menuToggle = document.getElementById("menu-toggle");
+        const mainNav = document.getElementById("main-nav");
+
+        menuToggle.addEventListener("click", () => {
+            const isOpen = mainNav.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.textContent = isOpen ? "CLOSE" : "MENU";
+        });
+
+        mainNav.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => {
+                mainNav.classList.remove("open");
+                menuToggle.setAttribute("aria-expanded", "false");
+                menuToggle.textContent = "MENU";
+            });
+        });
+
+        const backToTop = document.getElementById("back-to-top");
+        window.addEventListener("scroll", () => {
+            backToTop.classList.toggle("show", window.scrollY > 420);
+        });
+        backToTop.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+
+        /* =================================
+           4. RELOJ Y TIEMPO DE SESIÓN
+        ================================= */
 
         function formatDuration(ms) {
             const totalSeconds = Math.floor(ms / 1000);
@@ -1639,7 +1928,6 @@
 
         function updateClock() {
             const now = new Date();
-
             const time = new Intl.DateTimeFormat("es-NI", {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -1668,7 +1956,7 @@
 
 
         /* =================================
-           2. TELEMETRÍA Y GRÁFICOS CANVAS
+           5. TELEMETRÍA Y GRÁFICOS CANVAS
         ================================= */
 
         const maxPoints = 20;
@@ -1683,8 +1971,7 @@
             const h = canvas.height;
 
             ctx.clearRect(0, 0, w, h);
-
-            ctx.strokeStyle = "rgba(0, 170, 255, 0.12)";
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(0, h * 0.5);
@@ -1692,7 +1979,6 @@
             ctx.stroke();
 
             const step = w / (data.length - 1);
-
             ctx.beginPath();
             data.forEach((val, idx) => {
                 const x = idx * step;
@@ -1711,6 +1997,15 @@
             ctx.fill();
         }
 
+        function updateMonitorCharts() {
+            const styles = getComputedStyle(document.body);
+            const cyan = styles.getPropertyValue("--cyan").trim();
+            const blue = styles.getPropertyValue("--blue").trim();
+            const fill = styles.getPropertyValue("--chart-fill").trim();
+            drawMiniChart("cpu-chart", cpuHistory, cyan, fill);
+            drawMiniChart("ram-chart", ramHistory, blue, fill);
+        }
+
         function updateMonitor() {
             const cpu = Math.floor(Math.random() * 45) + 15;
             const ram = Math.floor(Math.random() * 28) + 50;
@@ -1724,9 +2019,7 @@
             document.getElementById("ram-value").textContent = ram;
             document.getElementById("cpu-bar").style.width = cpu + "%";
             document.getElementById("ram-bar").style.width = ram + "%";
-
-            drawMiniChart("cpu-chart", cpuHistory, "#00dfff", "rgba(0, 223, 255, 0.14)");
-            drawMiniChart("ram-chart", ramHistory, "#00aaff", "rgba(0, 170, 255, 0.14)");
+            updateMonitorCharts();
         }
 
         function updateClientInfo() {
@@ -1761,7 +2054,61 @@
 
 
         /* =================================
-           3. FILTROS Y MODAL DE PROYECTOS
+           6. REPOSITORIOS GITHUB API
+        ================================= */
+
+        async function loadGitHubRepos() {
+            const container = document.getElementById("repo-container");
+            try {
+                const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=6`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const repos = await res.json();
+
+                if (!Array.isArray(repos) || repos.length === 0) {
+                    container.innerHTML = `<div class="repo-status-msg">No se encontraron repositorios públicos todavía.</div>`;
+                    return;
+                }
+
+                container.innerHTML = "";
+                repos.forEach(repo => {
+                    const card = document.createElement("a");
+                    card.className = "repo-card";
+                    card.href = repo.html_url;
+                    card.target = "_blank";
+                    card.rel = "noopener noreferrer";
+
+                    const updated = new Intl.DateTimeFormat("es-NI", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric"
+                    }).format(new Date(repo.updated_at));
+
+                    const desc = repo.description || "Repositorio sin descripción.";
+                    const lang = repo.language || "CODE";
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="repo-name">${repo.name}</div>
+                            <p class="repo-desc" style="margin-top: 8px;"></p>
+                        </div>
+                        <div class="repo-meta">
+                            <span class="repo-lang">${lang}</span>
+                            <span>${updated}</span>
+                        </div>
+                    `;
+                    card.querySelector(".repo-desc").textContent = desc;
+                    container.appendChild(card);
+                });
+            } catch (err) {
+                container.innerHTML = `<div class="repo-status-msg">No se pudieron cargar los repositorios ahora mismo. Visita ${GITHUB_URL}</div>`;
+            }
+        }
+
+        loadGitHubRepos();
+
+
+        /* =================================
+           7. FILTROS Y MODAL DE PROYECTOS
         ================================= */
 
         const projectData = {
@@ -1771,7 +2118,7 @@
                 category: "UI / DESKTOP SYSTEM",
                 status: "ACTIVE",
                 code: "MODULE // VYNK_DSK_01",
-                desc: "Colección de personalizaciones visuales para Windows diseñadas para mantener una estética consistente en tonos oscuros y acentos cian.",
+                desc: "Colección de personalizaciones visuales para Windows diseñadas para mantener una estética consistente en tonos oscuros y acentos luminosos.",
                 items: [
                     "Skins de reloj y paneles de información para el escritorio.",
                     "Iconos personalizados con bordes luminosos en formato .ico.",
@@ -1802,8 +2149,8 @@
                 desc: "Desarrollo de interfaces digitales con HTML, CSS y JavaScript puros, priorizando velocidad, legibilidad y adaptabilidad en cualquier pantalla.",
                 items: [
                     "Diseño responsivo con CSS Grid y Flexbox.",
-                    "Interactividad nativa con IntersectionObserver, eventos y Canvas.",
-                    "Interfaz VYNK en iteración continua (versión 1.5)."
+                    "Interactividad nativa con APIs del navegador y Canvas.",
+                    "Interfaz VYNK en iteración continua (versión 1.6)."
                 ],
                 tags: ["HTML5", "CSS3", "JAVASCRIPT"]
             }
@@ -1816,7 +2163,6 @@
             btn.addEventListener("click", () => {
                 filterBtns.forEach(b => b.classList.remove("active"));
                 btn.classList.add("active");
-
                 const filter = btn.dataset.filter;
                 projectCards.forEach(card => {
                     const match = filter === "all" || card.dataset.status === filter;
@@ -1885,7 +2231,60 @@
 
 
         /* =================================
-           4. TERMINAL INTERACTIVA
+           8. EFECTO MATRIX (CANVAS)
+        ================================= */
+
+        const matrixCanvas = document.getElementById("matrix-canvas");
+        const mCtx = matrixCanvas.getContext("2d");
+        let matrixTimer = null;
+        let matrixDrops = [];
+        const matrixChars = "01VYNKアイウエオカキクケコ";
+
+        function resizeMatrix() {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+            const cols = Math.floor(matrixCanvas.width / 18);
+            matrixDrops = Array(cols).fill(1);
+        }
+
+        function drawMatrix() {
+            mCtx.fillStyle = "rgba(5, 12, 25, 0.08)";
+            mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            const color = getComputedStyle(document.body).getPropertyValue("--cyan").trim();
+            mCtx.fillStyle = color;
+            mCtx.font = "14px Consolas, monospace";
+
+            matrixDrops.forEach((y, i) => {
+                const ch = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                mCtx.fillText(ch, i * 18, y * 18);
+                if (y * 18 > matrixCanvas.height && Math.random() > 0.975) {
+                    matrixDrops[i] = 0;
+                }
+                matrixDrops[i]++;
+            });
+        }
+
+        function toggleMatrix() {
+            if (matrixTimer) {
+                clearInterval(matrixTimer);
+                matrixTimer = null;
+                matrixCanvas.classList.remove("active");
+                mCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+                return false;
+            }
+            resizeMatrix();
+            matrixCanvas.classList.add("active");
+            matrixTimer = setInterval(drawMatrix, 55);
+            return true;
+        }
+
+        window.addEventListener("resize", () => {
+            if (matrixTimer) resizeMatrix();
+        });
+
+
+        /* =================================
+           9. TERMINAL INTERACTIVA
         ================================= */
 
         const termForm = document.getElementById("terminal-form");
@@ -1912,10 +2311,13 @@
             termInput.value = "";
 
             if (cmd === "help") {
-                printLine("Comandos: help | projects | open 1..3 | status | github | clear", "ok");
+                printLine("Comandos: help | projects | repos | open 1..3 | status | date | whoami | theme cyan|green|amber | matrix | github | repo | clear", "ok");
             } else if (cmd === "projects") {
                 document.getElementById("proyectos").scrollIntoView({ behavior: "smooth" });
                 printLine("Navegando a PROJECT DATABASE...", "ok");
+            } else if (cmd === "repos") {
+                document.getElementById("repos").scrollIntoView({ behavior: "smooth" });
+                printLine("Navegando a GITHUB REPOSITORIES...", "ok");
             } else if (cmd === "open 1") {
                 openProjectModal("prj001");
                 printLine("Abriendo PRJ-001 // Vynk Desktop", "ok");
@@ -1928,10 +2330,31 @@
             } else if (cmd === "status") {
                 const net = navigator.onLine ? "ONLINE" : "OFFLINE";
                 const up = formatDuration(Date.now() - sessionStart);
-                printLine(`CORE: v1.5.0 | NET: ${net} | UPTIME: ${up}`, "ok");
+                const t = (document.body.getAttribute("data-theme") || "cyan").toUpperCase();
+                printLine(`CORE: v1.6.0 | THEME: ${t} | NET: ${net} | UPTIME: ${up}`, "ok");
+            } else if (cmd === "date") {
+                const now = new Date().toLocaleString("es-NI");
+                printLine(`SYSTEM TIME: ${now}`, "ok");
+            } else if (cmd === "whoami") {
+                printLine(`VIEWPORT: ${window.innerWidth}×${window.innerHeight} | LANG: ${(navigator.language || "es").toUpperCase()} | HOST: ${location.host || "local"}`, "ok");
+            } else if (cmd.startsWith("theme ")) {
+                const chosen = cmd.replace("theme ", "").trim();
+                if (THEMES.includes(chosen)) {
+                    applyTheme(chosen);
+                    printLine(`Tema actualizado a '${chosen.toUpperCase()}'.`, "ok");
+                } else {
+                    printLine("Temas disponibles: cyan | green | amber", "err");
+                }
+            } else if (cmd === "matrix") {
+                const active = toggleMatrix();
+                printLine(active ? "Matrix mode: ON" : "Matrix mode: OFF", "ok");
             } else if (cmd === "github") {
                 window.open(GITHUB_URL, "_blank", "noopener,noreferrer");
                 printLine(`Abriendo ${GITHUB_URL}`, "ok");
+            } else if (cmd === "repo") {
+                const url = `${GITHUB_URL}?tab=repositories`;
+                window.open(url, "_blank", "noopener,noreferrer");
+                printLine(`Abriendo ${url}`, "ok");
             } else if (cmd === "clear") {
                 termOutput.innerHTML = "";
             } else {
@@ -1941,15 +2364,13 @@
 
 
         /* =================================
-           5. SCROLL REVEAL Y NAV ACTIVO
+           10. SCROLL REVEAL Y NAV ACTIVO
         ================================= */
 
         const revealSections = document.querySelectorAll(".reveal");
         const revealObserver = new IntersectionObserver(entries => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("visible");
-                }
+                if (entry.isIntersecting) entry.target.classList.add("visible");
             });
         }, { threshold: 0.12 });
 
